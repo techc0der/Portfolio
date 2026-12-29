@@ -1,104 +1,55 @@
-import { useRef } from 'react';
+import { useState } from 'react';
+import { ExternalLink, Github } from 'lucide-react';
+import Section from '../ui/Section';
+import Dialog from '../ui/Dialog';
 import ProjectCard from './ProjectCard';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ProjectArt from './ProjectArt';
+import { projects, type Project } from '../data';
 
-gsap.registerPlugin(ScrollTrigger);
+export default function Projects() {
+  const [open, setOpen] = useState<Project | null>(null);
 
-// Move static data outside component to prevent re-creation on every render
-const PROJECT_DATA = [
-    {
-        title: "Luxe Furniture Store",
-        description: "A comprehensive furniture e-commerce platform.",
-        image: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=800&q=80",
-        tags: ['MERN', 'Redux', 'Stripe', 'Tailwind'],
-        repoLink: "https://github.com/techc0der/OnlineShoppingWebsite-Mern-Stack-",
-    },
-    {
-        title: "Pro Task Manager",
-        description: "Kanban-style project management tool.",
-        image: "https://images.unsplash.com/photo-1540350394557-8d14678e7f91?auto=format&fit=crop&w=800&q=80",
-        tags: ['MERN', 'Socket.io', 'DnD Kit', 'Zustand'],
-        repoLink: "https://github.com/techc0der/Task-Manager-MERN-Stack",
-    },
-    {
-        title: "Developer Portfolio",
-        description: "Interactive portfolio with 3D elements.",
-        image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80",
-        tags: ['MERN', 'GSAP', 'Three.js', 'Framer'],
-        repoLink: "#",
-    }
-];
+  return (
+    <Section id="projects" title="Projects" lead="Things I built on my own time. Open one for the details and code.">
+      <div className="grid gap-8 md:grid-cols-2">
+        {projects.map((project) => (
+          <div key={project.title} data-reveal>
+            <ProjectCard project={project} onOpen={() => setOpen(project)} />
+          </div>
+        ))}
+      </div>
 
-const Projects = () => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const headerRef = useRef<HTMLHeadingElement>(null);
-
-    useGSAP(() => {
-        const tl = gsap.timeline({
-            scrollTrigger: {
-                trigger: containerRef.current,
-                // "top top" means "When top of section hits top of viewport"
-                // This prevents the section from pinning too early (under the nav)
-                start: "top 40%", 
-                end: "top top", // Increased scroll distance for smoother playback
-                scrub: true,
-                pin: true,
-                // anticipatePin helps prevent a tiny "jump" when pinning starts
-                anticipatePin: 1, 
-            }
-        });
-
-        tl.from(headerRef.current, {
-            y: 50, // Reduced movement slightly for cleaner look
-            opacity: 0,
-            scale: 0.8, // 0.4 might be too small to read initially
-            ease: "power2.out",
-            duration: 1
-        })
-        .to(headerRef.current, {
-            y: -20,
-            scale: 1,
-            opacity: 1,
-            ease: "power2.out",
-            delay: 0.8,
-            duration: 0.5
-        })
-        .from(".project-card", {
-            y: 100,
-            opacity: 0,
-            scale: 0.9,
-            duration: 1,
-            stagger: 0.3,
-            ease: "power2.out"
-        }, "-=0.1"); // Overlap slightly earlier for better flow
-
-    }, { scope: containerRef });
-
-    return (
-        <section 
-            id='projects' 
-            ref={containerRef} 
-            // removed min-h-screen, let content define height + padding
-            className="bg-black py-20 min-h-screen w-full relative"
-        >
-            <h1
-                className='text-6xl font-bold text-white mb-12 text-center'
-                ref={headerRef}
-            >
-                Projects
-            </h1>
-
-            <div className='w-full flex flex-wrap gap-10 justify-center items-center px-10'>
-                {PROJECT_DATA.map((project, index) => (
-                    <div key={index} className="project-card">
-                        <ProjectCard {...project} />
-                    </div>
-                ))}
+      <Dialog
+        open={!!open}
+        onClose={() => setOpen(null)}
+        label={open?.title ?? 'Project'}
+        className="m-auto max-h-[90dvh] w-[min(44rem,94vw)] overflow-y-auto rounded-3xl border border-line bg-panel"
+      >
+        {open && (
+          <>
+            <div className="-mx-6 -mt-6 mb-8 sm:-mx-10 sm:-mt-10"><ProjectArt kind={open.art} /></div>
+            <h3 className="text-3xl font-bold">{open.title}</h3>
+            <p className="text-soft">{open.date}</p>
+            <p className="mt-4 text-xl">{open.summary}</p>
+            <ul className="mt-5 list-disc space-y-2 pl-5 leading-relaxed text-soft marker:text-accent">
+              {open.details.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+            <p className="mt-5 text-accent">{open.tags.join(', ')}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {open.live && (
+                <a href={open.live} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 rounded-full bg-tape px-6 font-bold text-black hover:bg-fg hover:text-page">
+                  <ExternalLink size={18} aria-hidden /> Open live site
+                </a>
+              )}
+              {open.repo && (
+                <a href={open.repo} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 rounded-full border border-soft px-6 font-bold hover:bg-fg hover:text-page">
+                  <Github size={18} aria-hidden /> {open.repoLabel ?? 'Code'}
+                </a>
+              )}
             </div>
-        </section>
-    );
-};
-
-export default Projects;
+          </>
+        )}
+      </Dialog>
+    </Section>
+  );
+}

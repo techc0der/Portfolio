@@ -8,7 +8,7 @@ interface MyArrowSvgProps {
 }
 
 // FIX 3: Apply the prop types to your component
-const MyArrowSvg = ({ size = 90, color = 'white', className }: MyArrowSvgProps) => {
+const MyArrowSvg = ({ size = 90, color = 'currentColor', className }: MyArrowSvgProps) => {
   return (
     <svg
       width={size}

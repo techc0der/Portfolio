@@ -1,30 +1,103 @@
 @import "tailwindcss";
 
-
-
-* {
-    box-sizing: border-box;
-    cursor:none;
+@theme {
+  --font-sans: "Funnel Sans", Arial, sans-serif;
+  --font-drip: "Nosifer", sans-serif;
+  --font-hand: "Playpen Sans", cursive;
+  --color-page: #000;
+  --color-fg: #fff;
+  --color-panel: #121214;
+  --color-line: #2b2b30;
+  --color-soft: #b4b4bd;
+  --color-tape: #fde047;
+  --color-accent: #fde047;
+  --color-good: #39ff5a;
 }
 
-html,
-body,
-main {
-    height: 100%;
-    color: white;
-    width: 100%;
-    font-family: 'Funnel Sans', Arial, sans-serif;
-    background: #000;
+html { color-scheme: dark; }
+
+/* Bright yellow and green are unreadable as text on white, so text gets darker partners. */
+html.light {
+  --color-page: #fff;
+  --color-fg: #111113;
+  --color-panel: #f4f4f6;
+  --color-line: #d6d6dc;
+  --color-soft: #55555f;
+  --color-accent: #b01078;
+  --color-good: #0b7a2a;
+  color-scheme: light;
 }
 
-.aboutMern h1 {
-    font-family: "Playpen Sans", cursive;
-    font-weight: 400;
-    font-style: italic;
+
+html, body {
+  background: var(--color-page);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+body { overflow-x: clip; }
+::selection { background: var(--color-tape); color: #000; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+a, button { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+
+/* The custom cursor replaces the system one only where a mouse exists.
+   Dialogs sit in the top layer, above the custom cursor, so they keep the real one. */
+@media (hover: hover) and (pointer: fine) {
+  html:not(.no-cursor) body, html:not(.no-cursor) body * { cursor: none; }
+  html:not(.no-cursor) dialog, html:not(.no-cursor) dialog * { cursor: auto; }
 }
 
-.header {
-    font-family: "Nosifer",sans-serif;
-    font-weight: 400;
-    font-style: normal;
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Half dark, half light: everything under the sheet is inverted, with hues kept. */
+.split-sheet {
+  -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+  backdrop-filter: invert(1) hue-rotate(180deg);
+}
+html.split .keep-color { position: relative; z-index: 21; }
+/* A fading or moving block would drop its picture under the sheet, so show it at once. */
+html.split [data-reveal] { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+/* Solid, or the inverted page would show through and turn grey. */
+html.split .site-header { background: #000; backdrop-filter: none; }
+/* Line work outside the characters' bodies needs one colour that shows on black and on white. */
+html.split .character { color: #8b7bff; }
+html.split .cursor { box-shadow: 0 0 0 2px #000; }
+/* On touch screens only the round handle drags, so the line never blocks scrolling. */
+.split-line { pointer-events: none; }
+.split-knob { pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) { .split-line { pointer-events: auto; } }
+
+/* Hero type: everything inside is sized in em, so it scales as one piece. */
+.hero-type { font-size: min(9.4vw, 21vh, 130px); line-height: 1.35; }
+
+/* Yellow corner marks that grow on hover or keyboard focus. */
+@layer components { .corners { position: relative; } }
+.corners::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  --c: linear-gradient(var(--color-accent), var(--color-accent));
+  background:
+    var(--c) 0 0, var(--c) 100% 0, var(--c) 0 100%, var(--c) 100% 100%,
+    var(--c) 0 0, var(--c) 100% 0, var(--c) 0 100%, var(--c) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 0 2px, 0 2px, 0 2px, 0 2px, 2px 0, 2px 0, 2px 0, 2px 0;
+  transition: background-size .25s ease;
+}
+.corners:hover::after, .corners:focus-within::after, .corners.on::after {
+  background-size: 24px 2px, 24px 2px, 24px 2px, 24px 2px, 2px 24px, 2px 24px, 2px 24px, 2px 24px;
+}
+
+.marquee-track { animation: marquee 32s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+dialog::backdrop { background: rgb(0 0 0 / .8); }
+dialog[open] { animation: pop .25s ease; }
+@keyframes pop { from { opacity: 0; transform: translateY(16px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }
