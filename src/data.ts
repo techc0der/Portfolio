@@ -18,7 +18,7 @@ export const navItems = [
 export const stats = [
   { value: '1 yr', label: 'on production apps', hint: '6-month internship, then full-time' },
   { value: 'Top 75', label: 'Odoo Hackathon', hint: 'out of 400+ teams' },
-  { value: '200', label: 'DSA problems solved', hint: 'approximate count' },
+  { value: '400', label: 'DSA problems solved', hint: 'approximate count, in Java and C++' },
 ];
 
 export type Trait = 'curious' | 'careful' | 'patient' | 'quick';
@@ -226,5 +226,5 @@ export const projects: Project[] = [
 export const achievements = [
   { title: 'Odoo Hackathon', text: 'Placed in the top 75 of 400+ teams.' },
   { title: 'NetSquare Cybersecurity Event', text: 'Took part in hands-on security challenges.' },
-  { title: 'Data structures and algorithms', text: 'Solved around 200 problems.' },
+  { title: 'Data structures and algorithms', text: 'Solved around 400 problems in Java and C++.' },
 ];
